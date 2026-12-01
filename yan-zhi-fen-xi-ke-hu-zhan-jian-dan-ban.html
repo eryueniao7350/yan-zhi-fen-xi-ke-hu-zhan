@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>AI爱好者形象实验室 · 颜值分析下单</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+--bg: #faf7f5;
+--surface: #ffffff;
+--ink: #2e2422;
+--ink-soft: #6f5f5a;
+--line: #e7dcd6;
+--accent: #9c4257;
+--accent-ink: #ffffff;
+--accent-soft: #f6e8ea;
+--ok: #2e7d4f;
+--warn-bg: #fdf3e3;
+--warn-ink: #7a5410;
+--radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--bg: #1c1715;
+--surface: #282019;
+--ink: #f2e9e4;
+--ink-soft: #bfa9a0;
+--line: #453631;
+--accent: #d98a9b;
+--accent-ink: #241114;
+--accent-soft: #3a2329;
+--ok: #7fc79b;
+--warn-bg: #3a2f1a;
+--warn-ink: #e8c98a;
+}
+}
+* { box-sizing: border-box;}
+body {
+margin: 0;
+background: var(--bg);
+color: var(--ink);
+font-family: "Noto Sans SC", system-ui, sans-serif;
+line-height: 1.6;
+-webkit-font-smoothing: antialiased;
+}
+button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem;}
+.wrap { max-width: 680px; margin: 0 auto; padding: 28px 18px 56px;}
+h1 {
+font-family: "Noto Serif SC", serif;
+font-size: 1.65rem;
+line-height: 1.35;
+margin: 0 0 6px;
+}
+.brand { font-size:.85rem; letter-spacing:.12em; color: var(--accent); font-weight: 700; margin: 0 0 10px;}
+.lede { color: var(--ink-soft); margin: 0 0 22px; font-size:.98rem;}
+h2 {
+font-family: "Noto Serif SC", serif;
+font-size: 1.15rem;
+margin: 0 0 12px;
+display: flex; align-items: baseline; gap: 10px;
+}
+h2.step {
+font-family: "Noto Sans SC", sans-serif;
+font-size:.78rem; font-weight: 700;
+background: var(--accent); color: var(--accent-ink);
+border-radius: 999px; padding: 2px 10px; flex: none;
+}
+section {
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: var(--radius);
+padding: 20px;
+margin-bottom: 16px;
+}
+.steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: s;}
+.steps li { display: flex; gap: 10px; align-items: flex-start; font-size:.95rem;}
+.steps li::before {
+counter-increment: s; content: counter(s);
+flex: none; width: 22px; height: 22px; border-radius: 50%;
+background: var(--accent-soft); color: var(--accent);
+font-size:.8rem; font-weight: 700;
+display: grid; place-items: center; margin-top: 2px;
+}
+.tiers { display: grid; gap: 10px;}
+@media (min-width: 560px) {.tiers { grid-template-columns: repeat(3, 1fr);}}
+.tier {
+display: block; cursor: pointer;
+border: 1.5px solid var(--line); border-radius: 12px;
+padding: 14px; min-height: 44px;
+}
+.tier input { width: 20px; height: 20px; accent-color: var(--accent); vertical-align: -4px; margin: 0 6px 0 0;}
+.tier:has(input:checked) { border-color: var(--accent); background: var(--accent-soft);}
+.tier .name { font-weight: 700;}
+.tier.price { font-family: "Noto Serif SC", serif; font-size: 1.3rem; color: var(--accent); display: block; margin: 2px 0 4px;}
+.tier.desc { font-size:.85rem; color: var(--ink-soft); display: block;}
+label.field { display: block; font-weight: 500; margin-bottom: 6px; font-size:.95rem;}
+.hint { font-size:.85rem; color: var(--ink-soft); margin: 6px 0 0;}
+input[type="text"], select {
+width: 100%; padding: 10px 12px;
+border: 1.5px solid var(--line); border-radius: 10px;
+background: var(--surface); color: var(--ink);
+font: inherit; font-size: 1rem;
+}
+input[type="text"]:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px;}
+.row { display: flex; gap: 10px; flex-wrap: wrap;}
+.row > * { flex: 1 1 200px;}
+.btn {
+appearance: none; border: 0; cursor: pointer;
+background: var(--accent); color: var(--accent-ink);
+font: inherit; font-weight: 700;
+border-radius: 10px; padding: 10px 20px; min-height: 44px;
+}
+.btn.secondary { background: var(--accent-soft); color: var(--accent);}
+.btn:disabled { opacity:.45; cursor: not-allowed;}
+.status { font-size:.9rem; margin-top: 10px; min-height: 1.4em;}
+.status.ok { color: var(--ok); font-weight: 500;}
+.status.err { color: var(--accent); font-weight: 500;}
+.drop {
+border: 1.5px dashed var(--line); border-radius: 12px;
+padding: 22px 16px; text-align: center; cursor: pointer;
+}
+.drop:hover,.drop:focus-visible { border-color: var(--accent);}
+.drop p { margin: 4px 0;}
+.preview { display: none; margin-top: 14px; text-align: center;}
+.preview img { max-width: 100%; max-height: 340px; border-radius: 12px; border: 1px solid var(--line);}
+.preview.row { margin-top: 10px;}
+.privacy { font-size:.92rem; color: var(--ink-soft);}
+.privacy li { margin-bottom: 6px;}
+.consent {
+display: flex; gap: 10px; align-items: flex-start;
+background: var(--warn-bg); color: var(--warn-ink);
+border-radius: 10px; padding: 12px 14px; cursor: pointer;
+font-size:.92rem; margin-top: 14px; min-height: 44px;
+}
+.consent input { width: 20px; height: 20px; flex: none; margin-top: 2px; accent-color: var(--accent);}
+#orderOut { display: none;}
+#orderText {
+width: 100%; min-height: 190px; padding: 12px;
+border: 1.5px solid var(--line); border-radius: 10px;
+background: var(--bg); color: var(--ink);
+font: inherit; font-size:.92rem; resize: vertical;
+}
+footer { color: var(--ink-soft); font-size:.85rem; text-align: center; margin-top: 24px;}
+</style>
+</head>
+<body>
+<main class="wrap">
+<p class="brand">AI爱好者形象实验室</p>
+<h1>颜值分析 · 下单页</h1>
+<p class="lede">在闲鱼付款后拿兑换码，在这里输码、选照片、生成订单单。照片只在你自己的手机/电脑里预览，不上传到本站。</p>
+
+<section aria-labelledby="howTitle">
+<h2 id="howTitle">怎么用</h2>
+<ol class="steps">
+<li>先在闲鱼拍下对应档位并付款，卖家会发你一个一次性兑换码。</li>
+<li>回到这一页：选档位、填兑换码、从本地选正面和侧面各一张清晰照片。</li>
+<li>填好闲鱼昵称，勾选成年确认，点「生成订单单」。</li>
+<li>把订单单和照片发给闲鱼卖家，卖家核对兑换码后人工分析，按你选的档位交付分析卡。</li>
+</ol>
+</section>
+
+<section aria-labelledby="tierTitle">
+<h2 id="tierTitle"><span class="step">1</span>选档位</h2>
+<div class="tiers" role="radiogroup" aria-label="档位">
+<label class="tier">
+<input type="radio" name="tier" value="基础版" data-price="9.9" />
+<span class="name">基础版</span>
+<span class="price">¥9.9</span>
+<span class="desc">综合评分 + 一句话简评卡</span>
+</label>
+<label class="tier">
+<input type="radio" name="tier" value="标准版" data-price="19.9" />
+<span class="name">标准版</span>
+<span class="price">¥19.9</span>
+<span class="desc">综合评分 + 六项细分评分 + 分析卡</span>
+</label>
+<label class="tier">
+<input type="radio" name="tier" value="进阶版" data-price="29.9" />
+<span class="name">进阶版</span>
+<span class="price">¥29.9</span>
+<span class="desc">标准版全部内容 + 更具体的妆发、穿搭建议</span>
+</label>
+</div>
+</section>
+
+<section aria-labelledby="codeTitle">
+<h2 id="codeTitle"><span class="step">2</span>填写兑换码（卖家核对后生效）</h2>
+<label class="field" for="codeInput">闲鱼付款后卖家发你的兑换码（一单一码，用一次作废）</label>
+<input type="text" id="codeInput" placeholder="把兑换码粘贴到这里" autocomplete="off" autocapitalize="characters" />
+<p class="hint">还没有码？先去闲鱼拍下付款，卖家会把码发给你。码是否有效、是否已用过，由卖家在收到订单单后核对。</p>
+</section>
+
+<section aria-labelledby="photoTitle">
+<h2 id="photoTitle"><span class="step">3</span>选照片（只在本地预览）</h2>
+<p class="hint" style="margin-bottom:12px">正面看五官比例，侧面看脸型轮廓，两张都选上分析更准。照片不会上传，只在你这台设备上预览。</p>
+<label class="field">正面照（必选）</label>
+<div class="drop" id="dropFront" role="button" tabindex="0" aria-label="从本地选择正面照">
+<p><strong>点这里选正面照</strong></p>
+<p class="hint">光线充足、无遮挡，尽量不戴墨镜、口罩。</p>
+</div>
+<input type="file" id="fileFront" accept="image/*" hidden />
+<div class="preview" id="previewFront">
+<img id="imgFront" alt="正面照预览" />
+<p class="hint" id="metaFront"></p>
+<div class="row">
+<button type="button" class="btn secondary" id="changeFront">换一张</button>
+<button type="button" class="btn secondary" id="removeFront">移除</button>
+</div>
+</div>
+<label class="field" style="margin-top:18px">侧面照（建议选上）</label>
+<div class="drop" id="dropSide" role="button" tabindex="0" aria-label="从本地选择侧面照">
+<p><strong>点这里选侧面照</strong></p>
+<p class="hint">侧脸 90 度、光线充足，能看清额头、鼻子、下巴的轮廓。</p>
+</div>
+<input type="file" id="fileSide" accept="image/*" hidden />
+<div class="preview" id="previewSide">
+<img id="imgSide" alt="侧面照预览" />
+<p class="hint" id="metaSide"></p>
+<div class="row">
+<button type="button" class="btn secondary" id="changeSide">换一张</button>
+<button type="button" class="btn secondary" id="removeSide">移除</button>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="infoTitle">
+<h2 id="infoTitle"><span class="step">4</span>你的信息</h2>
+<div class="row">
+<div>
+<label class="field" for="nickInput">闲鱼昵称</label>
+<input type="text" id="nickInput" placeholder="方便卖家对上你的订单" autocomplete="off" />
+</div>
+<div>
+<label class="field" for="styleSelect">想要的风格方向</label>
+<select id="styleSelect">
+<option value="日常自然">日常自然</option>
+<option value="通勤干练">通勤干练</option>
+<option value="甜美减龄">甜美减龄</option>
+<option value="气质高级感">气质高级感</option>
+<option value="不确定，请给建议">不确定，请给建议</option>
+</select>
+</div>
+</div>
+<label class="consent">
+<input type="checkbox" id="adultCheck" />
+<span>我确认本人已满 18 周岁，照片是本人照片，并同意将照片发给卖家用于本次颜值分析。分析结果仅供形象参考。</span>
+</label>
+</section>
+
+<section aria-labelledby="privacyTitle">
+<h2 id="privacyTitle">照片隐私</h2>
+<ul class="privacy">
+<li>这一页不会把照片上传到任何服务器：选照片只是你浏览器里的本地预览，关掉页面就没了。</li>
+<li>照片只在你主动把订单单和照片发给闲鱼卖家之后，才用于你这一单的分析。</li>
+<li>照片不保存、不做宣传素材、不给第三方；分析完成即删除。</li>
+<li>只接受成年人（18 周岁以上）的订单。</li>
+</ul>
+</section>
+
+<section aria-labelledby="submitTitle">
+<h2 id="submitTitle"><span class="step">5</span>生成订单单</h2>
+<button type="button" class="btn" id="genBtn">生成订单单</button>
+<p class="status" id="genStatus" role="status"></p>
+<div id="orderOut">
+<label class="field" for="orderText">你的订单单（复制后连同照片一起发给闲鱼卖家）</label>
+<textarea id="orderText" readonly></textarea>
+<div class="row" style="margin-top:10px">
+<button type="button" class="btn" id="copyBtn">复制订单单</button>
+<button type="button" class="btn secondary" id="dlBtn">下载为文本文件</button>
+</div>
+<p class="status" id="copyStatus" role="status"></p>
+</div>
+</section>
+
+<footer>AI爱好者形象实验室 · 付款在闲鱼完成，本页不收款、不保存照片</footer>
+</main>
+
+<script>
+(function () {
+var photos = { front: '', side: '' };
+
+function wireSlot(key, dropId, fileId, previewId, imgId, metaId, changeId, removeId) {
+var input = document.getElementById(fileId);
+var dropEl = document.getElementById(dropId);
+var previewEl = document.getElementById(previewId);
+var imgEl = document.getElementById(imgId);
+var metaEl = document.getElementById(metaId);
+function openPicker() { input.click();}
+dropEl.addEventListener('click', openPicker);
+dropEl.addEventListener('keydown', function (e) {
+if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker();}
+});
+document.getElementById(changeId).addEventListener('click', openPicker);
+document.getElementById(removeId).addEventListener('click', function () {
+input.value = '';
+photos[key] = '';
+imgEl.removeAttribute('src');
+previewEl.style.display = 'none';
+dropEl.style.display = 'block';
+});
+input.addEventListener('change', function () {
+var f = input.files && input.files[0];
+if (!f) return;
+photos[key] = f.name;
+imgEl.src = URL.createObjectURL(f);
+metaEl.textContent = '已选：' + f.name + '（仅本地预览，未上传）';
+previewEl.style.display = 'block';
+dropEl.style.display = 'none';
+});
+}
+wireSlot('front', 'dropFront', 'fileFront', 'previewFront', 'imgFront', 'metaFront', 'changeFront', 'removeFront');
+wireSlot('side', 'dropSide', 'fileSide', 'previewSide', 'imgSide', 'metaSide', 'changeSide', 'removeSide');
+
+var genBtn = document.getElementById('genBtn');
+var genStatus = document.getElementById('genStatus');
+var orderOut = document.getElementById('orderOut');
+var orderText = document.getElementById('orderText');
+
+function setStatus(el, msg, ok) {
+el.textContent = msg;
+el.className = 'status ' + (ok? 'ok': 'err');
+}
+
+genBtn.addEventListener('click', function () {
+var tierEl = document.querySelector('input[name="tier"]:checked');
+var code = document.getElementById('codeInput').value.trim();
+var nick = document.getElementById('nickInput').value.trim();
+var style = document.getElementById('styleSelect').value;
+var adult = document.getElementById('adultCheck').checked;
+
+if (!tierEl) { setStatus(genStatus, '请先选一个档位。', false); return;}
+if (code.length < 4) { setStatus(genStatus, '请填写闲鱼付款后拿到的兑换码。', false); return;}
+if (!photos.front) { setStatus(genStatus, '请先从本地选一张正面照。', false); return;}
+if (!nick) { setStatus(genStatus, '请填写闲鱼昵称，方便卖家对上订单。', false); return;}
+if (!adult) { setStatus(genStatus, '请先勾选成年与照片使用确认。', false); return;}
+
+var now = new Date();
+var pad = function (n) { return (n < 10? '0': '') + n;};
+var stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) +
+' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+var lines = [
+'【颜值分析订单单 · AI爱好者形象实验室】',
+'档位：' + tierEl.value + '（¥' + tierEl.getAttribute('data-price') + '，已在闲鱼付款）',
+'兑换码：' + code,
+'闲鱼昵称：' + nick,
+'风格方向：' + style,
+'照片：正面 ' + photos.front + (photos.side? '；侧面 ' + photos.side: '；侧面 未选') + '（照片随订单单一并发给卖家）',
+'成年确认：已确认满 18 周岁，照片为本人，同意用于本次分析',
+'下单时间：' + stamp,
+'说明：卖家核对兑换码后人工分析，按所选档位交付分析卡。'
+];
+orderText.value = lines.join('\n');
+orderOut.style.display = 'block';
+setStatus(genStatus, '订单单已生成。复制它，连同照片一起发给闲鱼卖家即可。', true);
+orderOut.scrollIntoView({ behavior: 'smooth', block: 'nearest'});
+});
+
+var copyStatus = document.getElementById('copyStatus');
+document.getElementById('copyBtn').addEventListener('click', function () {
+function done() { setStatus(copyStatus, '已复制，去闲鱼粘贴发给卖家吧。', true);}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(orderText.value).then(done, function () {
+orderText.select(); document.execCommand('copy'); done();
+});
+} else {
+orderText.select(); document.execCommand('copy'); done();
+}
+});
+document.getElementById('dlBtn').addEventListener('click', function () {
+var blob = new Blob([orderText.value], { type: 'text/plain;charset=utf-8'});
+var a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = '颜值分析订单单.txt';
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+});
+})();
+</script>
+</body>
+</html>
